@@ -27,6 +27,7 @@ import {
 } from "react-native-paper";
 
 import { addDishToCart } from "../storage/cartStorage";
+import { saveRecommendationPreferences } from "../storage/recommendationPreferences";
 import { getText } from "../i18n";
 import { getAIRecommendations } from "../api";
 import { formatPrice } from "../utils/price";
@@ -132,6 +133,18 @@ export default function AIRecommendModal({
     try {
       setLoading(true);
       setError("");
+
+      try {
+        await saveRecommendationPreferences(menuHash, currentUser?.id, {
+          people: people.trim(),
+          diets: selectedDiets,
+          budget: budget.trim(),
+          allergies: allergiesText.trim(),
+          taste: taste.trim(),
+        });
+      } catch (storageError) {
+        console.warn("Could not save recommendation preferences:", storageError);
+      }
       
       const allergies = allergiesText
         ? allergiesText.split(/[,，]/).map((s) => s.trim()).filter(Boolean)

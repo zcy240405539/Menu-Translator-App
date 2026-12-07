@@ -3,6 +3,7 @@ import { View, StyleSheet, FlatList, ScrollView } from "react-native";
 import { Appbar, Button, Card, Dialog, IconButton, Portal, Surface, Text, TextInput, useTheme } from "react-native-paper";
 
 import { getCartItems, removeDishFromCart, clearCart, updateCartItemQuantity } from "../storage/cartStorage";
+import { getRecommendationPreferences } from "../storage/recommendationPreferences";
 import { formatPrice, getCurrencySymbol, getUserCurrencySymbol } from "../utils/price";
 import { getText, getLanguageLabel, LANGUAGES, normalizeLanguage } from "../i18n";
 import { translateOrder } from "../api";
@@ -23,7 +24,7 @@ function currencyFor(item, fallback) {
   return String(currency).replace(/^(cny|rmb|元|¥)$/i, "￥").replace(/^usd$/i, "$").toUpperCase();
 }
 
-export default function CartScreen({ onBack, targetLang, onOpenHistory, onOpenCart, onShare, onGoHome, onOpenSettings }) {
+export default function CartScreen({ onBack, targetLang, onOpenHistory, onOpenCart, onShare, onGoHome, onOpenSettings, currentUser }) {
   const [items, setItems] = useState([]);
   const [languageDialog, setLanguageDialog] = useState(false);
   const [serverLang, setServerLang] = useState("en");
@@ -46,23 +47,36 @@ export default function CartScreen({ onBack, targetLang, onOpenHistory, onOpenCa
   const showOrder = async () => {
     setTranslating(true);
     const names = items.map((item) => item.dish?.original_name || item.dish?.translated_name || t.common.dishFallback);
-    const texts = note.trim() ? [...names, note.trim()] : names;
+    const hashes = [...new Set(items.map((item) => item.menuInfo?.menu_hash).filter(Boolean))];
+    const preferences = (await Promise.all(hashes.map(async (hash) => ({
+      hash,
+      value: await getRecommendationPreferences(hash, currentUser?.id),
+    })))).filter((entry) => entry.value);
+    const extraTexts = preferences.flatMap(({ value }) => [value.allergies || "", value.taste || ""]);
+    const texts = [...names, ...(note.trim() ? [note.trim()] : []), ...extraTexts];
     let translated = texts;
     let failed = false;
     try {
-      translated = await translateOrder(texts, serverLang);
-      if (!Array.isArray(translated) || translated.length !== texts.length) throw new Error("Invalid response");
+      translated = [];
+      for (let index = 0; index < texts.length; index += 80) {
+        const batch = texts.slice(index, index + 80);
+        const result = await translateOrder(batch, serverLang);
+        if (!Array.isArray(result) || result.length !== batch.length) throw new Error("Invalid response");
+        translated.push(...result);
+      }
     } catch {
       translated = texts;
       failed = true;
     }
-    setServerOrder({ names, translated, note: note.trim(), failed });
+    setServerOrder({ names, translated, note: note.trim(), preferences, failed });
     setLanguageDialog(false);
     setTranslating(false);
   };
 
   if (serverOrder) {
-    const serverText = getText(serverLang).cart;
+    const serverCatalog = getText(serverLang);
+    const serverText = serverCatalog.cart;
+    const preferenceStart = items.length + (serverOrder.note ? 1 : 0);
     return (
       <Surface style={[styles.screen, { backgroundColor: theme.colors.background }]}>
         <Appbar.Header style={{ backgroundColor: theme.colors.background }}>
@@ -82,6 +96,21 @@ export default function CartScreen({ onBack, targetLang, onOpenHistory, onOpenCa
             <Text variant="bodyLarge" style={{ color: theme.colors.onSurface }}>{serverOrder.translated[items.length]}</Text>
             {serverOrder.note !== serverOrder.translated[items.length] && <Text style={{ color: theme.colors.onSurfaceVariant }}>{serverOrder.note}</Text>}
           </View>}
+          {serverOrder.preferences.map(({ hash, value }, index) => {
+            const allergies = serverOrder.translated[preferenceStart + index * 2];
+            const taste = serverOrder.translated[preferenceStart + index * 2 + 1];
+            const dishes = items.filter((item) => item.menuInfo?.menu_hash === hash)
+              .map((item) => item.dish?.original_name || item.dish?.translated_name).filter(Boolean);
+            return <View key={hash} style={[styles.serverItem, { borderColor: theme.colors.outlineVariant }]}>
+              <Text variant="titleMedium" style={{ color: theme.colors.onSurface }}>{serverText.specialRequests}</Text>
+              {serverOrder.preferences.length > 1 && <Text style={{ color: theme.colors.onSurfaceVariant }}>{dishes.join(", ")}</Text>}
+              {!!value.people && <Text style={{ color: theme.colors.onSurface }}>{serverCatalog.recommend.peopleLabel}: {value.people}</Text>}
+              {!!value.budget && <Text style={{ color: theme.colors.onSurface }}>{serverCatalog.recommend.budgetLabel}: {value.budget}</Text>}
+              {!!value.diets?.length && <Text style={{ color: theme.colors.onSurface }}>{serverCatalog.recommend.dietLabel}: {value.diets.map((diet) => serverCatalog.dietOptions[diet] || diet).join(", ")}</Text>}
+              {!!value.allergies && <Text style={{ color: theme.colors.onSurface }}>{serverCatalog.detail.allergens}: {allergies}{allergies !== value.allergies ? ` (${value.allergies})` : ""}</Text>}
+              {!!value.taste && <Text style={{ color: theme.colors.onSurface }}>{serverCatalog.recommend.tasteLabel}: {taste}{taste !== value.taste ? ` (${value.taste})` : ""}</Text>}
+            </View>;
+          })}
           {serverOrder.failed && <Text style={{ color: theme.colors.error }}>{serverText.translationUnavailable}</Text>}
         </ScrollView>
       </Surface>

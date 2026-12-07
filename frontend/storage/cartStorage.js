@@ -36,7 +36,8 @@ export async function addDishToCart(dish, menuInfo = {}) {
   const existingIndex = cart.findIndex(
     (item) =>
       item.dish?.id === dish.id &&
-      item.menuInfo?.restaurant_type === menuInfo.restaurant_type
+      item.menuInfo?.restaurant_type === menuInfo.restaurant_type &&
+      (!item.menuInfo?.menu_hash || !menuInfo.menu_hash || item.menuInfo.menu_hash === menuInfo.menu_hash)
   );
 
   let updated;
@@ -44,7 +45,7 @@ export async function addDishToCart(dish, menuInfo = {}) {
   if (existingIndex >= 0) {
     updated = cart.map((item, index) =>
       index === existingIndex
-        ? { ...item, quantity: (item.quantity || 1) + 1 }
+        ? { ...item, menuInfo: { ...item.menuInfo, ...menuInfo }, quantity: (item.quantity || 1) + 1 }
         : item
     );
   } else {

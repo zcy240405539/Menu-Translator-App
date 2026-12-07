@@ -412,6 +412,7 @@ export default function MenuResultScreen({ menuResult, targetLang, onBack, onOpe
           restaurant_type: restaurantType,
           source_language: sourceLanguage,
           currency: parsedResult?.currency,
+          menu_hash: parsedResult?.image_hash || "",
         }}
         currentUser={currentUser}
         onOpenLogin={onOpenLogin}
@@ -438,6 +439,7 @@ export default function MenuResultScreen({ menuResult, targetLang, onBack, onOpe
           restaurant_type: restaurantType,
           source_language: sourceLanguage,
           currency: parsedResult?.currency,
+          menu_hash: parsedResult?.image_hash || "",
         }}
         currentUser={currentUser}
         onOpenLogin={onOpenLogin}
