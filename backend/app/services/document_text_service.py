@@ -80,11 +80,26 @@ def _extract_html_markdown_fast(html: str) -> str:
         return ""
 
     soup = BeautifulSoup(html or "", "html.parser")
-    for tag in soup(["script", "style", "noscript", "svg", "header", "nav", "footer"]):
+    for tag in soup(["script", "style", "noscript", "svg", "header", "nav", "footer", "form", "aside"]):
         tag.decompose()
+
+    for tag in list(soup.find_all(True)):
+        if not tag.name:
+            continue
+        identity = " ".join([str(tag.get("id") or ""), *(tag.get("class") or [])])
+        if re.search(r"(?:^|[-_\s])(?:newsletter|subscribe|subscription|signup|sign-up|registration|render-form|banner)(?:$|[-_\s])", identity, re.IGNORECASE):
+            tag.decompose()
 
     lines = []
     for tag in soup.find_all(["h1", "h2", "h3", "h4", "p", "li", "a"]):
+        if tag.name in {"a", "li"} and tag.find(["h1", "h2", "h3", "h4", "p", "li"]):
+            continue
+        if tag.name == "li" and tag.find("a", attrs={"data-target": re.compile(r"^#")}):
+            continue
+        if tag.name == "li" and tag.find("a", href=re.compile(r"^#")):
+            continue
+        if tag.name == "a" and (str(tag.get("href") or "").startswith("#") or str(tag.get("data-target") or "").startswith("#")):
+            continue
         text = re.sub(r"\s+", " ", tag.get_text(" ", strip=True)).strip()
         if not text:
             continue

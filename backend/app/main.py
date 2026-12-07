@@ -1438,6 +1438,7 @@ async def parse_menu_url(
     request: MenuUrlParseRequest,
     document_provider: Optional[str] = None,
     structure_provider: Optional[str] = None,
+    db: Session = Depends(get_db),
 ):
     try:
         safe_url = validate_public_http_url(request.url)
@@ -2061,7 +2062,7 @@ def apply_restaurant_type_display(db, result: dict, target_lang: str, source_lan
 # =========================
 
 MENU_TASKS = {}
-MENU_CACHE_SCHEMA_VERSION = 33
+MENU_CACHE_SCHEMA_VERSION = 34
 MENU_PARSE_INITIAL_DETAIL_LIMIT = int(os.getenv("MENU_PARSE_INITIAL_DETAIL_LIMIT", "0"))
 MENU_PARSE_WRITE_DISH_CACHE_ON_PARSE = os.getenv(
     "MENU_PARSE_WRITE_DISH_CACHE_ON_PARSE",
@@ -2500,9 +2501,8 @@ def run_menu_parse_task(
                     or ""
                 )
 
-                restaurant_type = result.get("restaurant_type") or ""
                 item["image_prompt"] = (
-                    f"{cuisine} {restaurant_type} dish for {dish_name}"
+                    f"{cuisine} dish, {build_normalized_dish_key(item.get('original_name'), item.get('translated_name')) or dish_name}, plated restaurant food"
                 ).strip()
 
                 if detail or MENU_PARSE_WRITE_DISH_CACHE_ON_PARSE:

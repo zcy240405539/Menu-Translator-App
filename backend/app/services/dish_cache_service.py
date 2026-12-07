@@ -34,6 +34,7 @@ def normalize_dish_name(name: str) -> str:
     text = unicodedata.normalize("NFKD", text)
     text = "".join(c for c in text if not unicodedata.combining(c))
 
+    text = re.sub(r"^\s*[a-z]{1,2}\d{1,4}[a-z]?(?:[\.\-:\)\s]+|$)", " ", text)
     text = re.sub(r"[^a-z0-9\s&+\-]", " ", text)
     text = re.sub(r"\s+", " ", text)
 
@@ -49,7 +50,8 @@ def is_cacheable_normalized_name(normalized_name: str) -> bool:
     return bool(
         normalized_name
         and normalized_name not in get_non_cacheable_normalized_names()
-        and re.search(r"[a-z]", normalized_name)
+        and re.search(r"[a-z]{2,}", normalized_name)
+        and not re.match(r"^[a-z]{1,2}\s*\d+[a-z]?$", normalized_name)
         and not contains_chinese(normalized_name)
     )
 
@@ -60,16 +62,16 @@ def build_normalized_dish_key(*names: str) -> str:
     for name in names:
         normalized_name = normalize_dish_name(name)
         if is_cacheable_normalized_name(normalized_name):
-            normalized_candidates.append(normalized_name)
+            normalized_candidates.append((str(name or ""), normalized_name))
 
     if not normalized_candidates:
         return ""
 
-    for normalized_name in normalized_candidates:
-        if not contains_chinese(normalized_name) and re.search(r"[a-z]", normalized_name):
+    for raw_name, normalized_name in normalized_candidates:
+        if not re.search(r"[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\u0400-\u04ff\u0600-\u06ff]", raw_name) and re.search(r"[a-z]", normalized_name):
             return normalized_name
 
-    return normalized_candidates[0]
+    return normalized_candidates[0][1]
 
 
 def apply_cache_to_items(db, menu_items, target_lang):

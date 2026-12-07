@@ -6,6 +6,26 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from app.services.rule_menu_parser import is_rule_menu_result_reliable, parse_menu_markdown_with_rules
 
 
+def test_rule_parser_skips_section_intros_and_preserves_numeric_dish_names():
+    markdown = """# Family Meals
+Start your day with our delicious breakfast favorites.
+## Fried Chicken For 4
+$49
+## Wings
+$10.99
+# Desserts
+Save room for dessert!
+## Chocolate Cake
+$5.99
+"""
+    items = parse_menu_markdown_with_rules(markdown, "en", "en")["menu_items"]
+    assert [(item["original_name"], item["price"]) for item in items] == [
+        ("Fried Chicken For 4", "$49"),
+        ("Wings", "$10.99"),
+        ("Chocolate Cake", "$5.99"),
+    ]
+
+
 def test_html_heading_menu_items_stay_under_parent_section():
     markdown = """
 # Menus

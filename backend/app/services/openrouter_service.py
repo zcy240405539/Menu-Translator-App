@@ -1350,7 +1350,7 @@ Return valid JSON only:
 Rules:
 - Treat dish_name as written in {source_language_name}; translate it into {target_language_name}.
 - Translate all user-facing fields into {target_language_name}.
-- image_prompt must be exactly: "{{cuisine}} dish for {dish_name}"
+- image_prompt must be in English: "{{cuisine}} dish, <English dish name>, plated restaurant food" (always translate non-English dish names into English for image_prompt).
 - Do not describe ingredients, plating, background, restaurant, or style in image_prompt.
 """
 
@@ -1507,9 +1507,9 @@ Rules:
 - ingredients: max 5 items, translated.
 - allergens: max 5 common allergens, translated.
 - spicy_level: integer 0-5.
-- image_prompt must be exactly: "{{cuisine}} dish for {{original_name}}"
+- image_prompt must be in English: "{{cuisine}} dish, <English dish name>, plated restaurant food" (always translate non-English dish names into English for image_prompt).
 - Do not describe ingredients, plating, background, restaurant, or style in image_prompt.
-- cuisine: English Title Case only. Use menu-wide context and section names; if the menu is clearly Mexican, use "Mexican" instead of "Other" for dishes from that menu.
+- cuisine: One of Chinese, Italian, Japanese, Mexican, Thai, Indian, Korean, Vietnamese, French, Spanish, Greek, Mediterranean, Seafood, American, Cafe, or Other (never output the literal phrase "English Title Case"). Use menu-wide context and section names; if the menu is clearly Mexican, use "Mexican" instead of "Other" for dishes from that menu.
 - Mexican examples: fajita, quesadilla, nachos, taco, tostada, burrito, carnitas, carne asada, sopapilla, guacamole, pico de gallo, and jalapeno.
 - section_heading_translated: translate section_heading_original.
 
