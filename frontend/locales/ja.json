@@ -441,7 +441,19 @@
     "total": "合計",
     "remove": "取り除く",
     "empty": "まだ料理は追加されていません",
-    "clear": "注文を消去"
+    "clear": "注文を消去",
+    "subtotalBeforeTax": "税抜合計",
+    "incompletePrices": "一部の価格が不明です",
+    "showServer": "注文を店員に見せる",
+    "serverLanguage": "店員に見せる言語を選択",
+    "specialRequestsOptional": "特別な要望（任意）",
+    "orderIntroduction": "以下の料理を注文したいです。",
+    "specialRequests": "特別な要望",
+    "translationUnavailable": "翻訳できないため原文を表示します。",
+    "showOrder": "注文を表示",
+    "cancelOrderView": "キャンセル",
+    "priceUnavailable": "価格未定",
+    "mixedCurrencies": "異なる通貨は合算できません"
   },
   "history": {
     "title": "メニュー履歴",

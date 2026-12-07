@@ -441,7 +441,19 @@
     "total": "全部的",
     "remove": "消除",
     "empty": "尚未添加菜品",
-    "clear": "清空點單"
+    "clear": "清空點單",
+    "subtotalBeforeTax": "稅前合計",
+    "incompletePrices": "部分價格缺失或無法確定",
+    "showServer": "展示點單給服務員",
+    "serverLanguage": "選擇給服務員展示的語言",
+    "specialRequestsOptional": "特殊要求（選填）",
+    "orderIntroduction": "您好，我們想點以下菜品：",
+    "specialRequests": "特殊要求",
+    "translationUnavailable": "翻譯暫不可用，顯示原文。",
+    "showOrder": "展示點單",
+    "cancelOrderView": "取消",
+    "priceUnavailable": "價格待定",
+    "mixedCurrencies": "不同貨幣無法合計"
   },
   "history": {
     "title": "選單歷史記錄",

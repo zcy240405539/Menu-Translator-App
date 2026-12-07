@@ -441,7 +441,19 @@
     "total": "المجموع",
     "remove": "يزيل",
     "empty": "لم تتم إضافة أي أطباق بعد",
-    "clear": "مسح الطلب"
+    "clear": "مسح الطلب",
+    "subtotalBeforeTax": "المجموع قبل الضريبة",
+    "incompletePrices": "بعض الأسعار غير متوفرة أو غير واضحة",
+    "showServer": "عرض الطلب للنادل",
+    "serverLanguage": "اختر لغة النادل",
+    "specialRequestsOptional": "طلبات خاصة (اختياري)",
+    "orderIntroduction": "مرحباً، نود طلب الأطباق التالية:",
+    "specialRequests": "طلبات خاصة",
+    "translationUnavailable": "الترجمة غير متاحة، يُعرض النص الأصلي.",
+    "showOrder": "عرض الطلب",
+    "cancelOrderView": "إلغاء",
+    "priceUnavailable": "السعر غير متاح",
+    "mixedCurrencies": "لا يمكن جمع عملات مختلفة"
   },
   "history": {
     "title": "سجل القائمة",

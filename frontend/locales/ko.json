@@ -441,7 +441,19 @@
     "total": "총",
     "remove": "제거하다",
     "empty": "아직 추가된 요리가 없습니다.",
-    "clear": "주문 목록 지우기"
+    "clear": "주문 목록 지우기",
+    "subtotalBeforeTax": "세전 합계",
+    "incompletePrices": "일부 가격을 확인할 수 없습니다",
+    "showServer": "직원에게 주문 보여주기",
+    "serverLanguage": "직원에게 보여줄 언어 선택",
+    "specialRequestsOptional": "특별 요청 (선택)",
+    "orderIntroduction": "안녕하세요, 다음 메뉴를 주문하고 싶습니다.",
+    "specialRequests": "특별 요청",
+    "translationUnavailable": "번역할 수 없어 원문을 표시합니다.",
+    "showOrder": "주문 보여주기",
+    "cancelOrderView": "취소",
+    "priceUnavailable": "가격 미정",
+    "mixedCurrencies": "서로 다른 통화는 합산할 수 없습니다"
   },
   "history": {
     "title": "메뉴 내역",

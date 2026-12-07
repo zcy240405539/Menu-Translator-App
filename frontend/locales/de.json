@@ -441,7 +441,19 @@
     "total": "Gesamt",
     "remove": "Entfernen",
     "empty": "Noch keine Gerichte hinzugefügt",
-    "clear": "Bestellung leeren"
+    "clear": "Bestellung leeren",
+    "subtotalBeforeTax": "Zwischensumme vor Steuern",
+    "incompletePrices": "Einige Preise fehlen oder sind unklar",
+    "showServer": "Bestellung dem Service zeigen",
+    "serverLanguage": "Sprache des Service wählen",
+    "specialRequestsOptional": "Besondere Wünsche (optional)",
+    "orderIntroduction": "Guten Tag, wir möchten folgende Gerichte bestellen:",
+    "specialRequests": "Besondere Wünsche",
+    "translationUnavailable": "Übersetzung nicht verfügbar. Original wird angezeigt.",
+    "showOrder": "Bestellung anzeigen",
+    "cancelOrderView": "Abbrechen",
+    "priceUnavailable": "Preis nicht verfügbar",
+    "mixedCurrencies": "Verschiedene Währungen nicht addierbar"
   },
   "history": {
     "title": "Menüverlauf",

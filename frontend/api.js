@@ -34,6 +34,23 @@ const getApiBaseUrl = () => {
 
 const API_BASE_URL = getApiBaseUrl();
 
+export async function translateOrder(texts, targetLang) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 20000);
+  try {
+    const response = await fetch(`${API_BASE_URL}/menus/order-translation`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ texts, target_lang: targetLang }),
+      signal: controller.signal,
+    });
+    if (!response.ok) throw new Error("Order translation unavailable");
+    return (await response.json()).texts;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
 
 
 

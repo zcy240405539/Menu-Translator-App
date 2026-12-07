@@ -95,6 +95,7 @@ from app.services.document_text_service import (
 from app.services.google_translation_service import (
     translate_menu_result_with_google,
     translate_texts,
+    google_translation_provider_name,
 )
 from app.language_modules import resolve_source_language
 from app.language_modules import get_language_profile
@@ -1307,6 +1308,24 @@ def analyze_menu(
 
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+
+
+class OrderTranslationRequest(BaseModel):
+    texts: list[str]
+    target_lang: str
+
+
+@app.post("/menus/order-translation")
+def translate_order(request: OrderTranslationRequest):
+    if len(request.texts) > 100 or any(len(value) > 300 for value in request.texts):
+        raise HTTPException(status_code=400, detail="Order text is too large")
+    if google_translation_provider_name() == "google_cloud_translation_not_configured":
+        raise HTTPException(status_code=503, detail="Order translation unavailable")
+    try:
+        translated = translate_texts(request.texts, target_lang=request.target_lang, source_lang="auto")
+        return {"texts": [translated.get(value, value) for value in request.texts]}
+    except Exception:
+        raise HTTPException(status_code=503, detail="Order translation unavailable")
 
 # =========================
 # Parse Menu

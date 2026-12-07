@@ -441,7 +441,19 @@
     "total": "Total",
     "remove": "Remove",
     "empty": "No dishes added yet",
-    "clear": "Clear order list"
+    "clear": "Clear order list",
+    "subtotalBeforeTax": "Subtotal before tax",
+    "incompletePrices": "Some prices are unavailable or unclear",
+    "showServer": "Show order to server",
+    "serverLanguage": "Choose the server’s language",
+    "specialRequestsOptional": "Special requests (optional)",
+    "orderIntroduction": "Please prepare the following dishes:",
+    "specialRequests": "Special requests",
+    "translationUnavailable": "Translation unavailable. Original text is shown.",
+    "showOrder": "Show order",
+    "cancelOrderView": "Cancel",
+    "priceUnavailable": "Price unavailable",
+    "mixedCurrencies": "Mixed currencies cannot be added"
   },
   "history": {
     "title": "Menu History",

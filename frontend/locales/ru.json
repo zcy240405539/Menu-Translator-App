@@ -441,7 +441,19 @@
     "total": "Общий",
     "remove": "Удалять",
     "empty": "Блюда пока не добавлены.",
-    "clear": "Очистить заказ"
+    "clear": "Очистить заказ",
+    "subtotalBeforeTax": "Сумма до налога",
+    "incompletePrices": "Некоторые цены неизвестны или неоднозначны",
+    "showServer": "Показать заказ официанту",
+    "serverLanguage": "Выберите язык официанта",
+    "specialRequestsOptional": "Особые пожелания (необязательно)",
+    "orderIntroduction": "Здравствуйте, мы хотели бы заказать следующие блюда:",
+    "specialRequests": "Особые пожелания",
+    "translationUnavailable": "Перевод недоступен. Показан оригинал.",
+    "showOrder": "Показать заказ",
+    "cancelOrderView": "Отмена",
+    "priceUnavailable": "Цена неизвестна",
+    "mixedCurrencies": "Разные валюты нельзя суммировать"
   },
   "history": {
     "title": "История меню",

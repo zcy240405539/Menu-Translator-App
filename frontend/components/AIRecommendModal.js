@@ -406,7 +406,7 @@ export default function AIRecommendModal({
                           onChangeText={setPeople}
                           keyboardType="numeric"
                           placeholder={t.recommend.peoplePlaceholder}
-                          style={styles.input}
+                          style={{ backgroundColor: theme.colors.surface }}
                         />
                       </View>
 
@@ -419,7 +419,7 @@ export default function AIRecommendModal({
                           value={budget}
                           onChangeText={setBudget}
                           placeholder={t.recommend.budgetPlaceholder}
-                          style={styles.input}
+                          style={{ backgroundColor: theme.colors.surface }}
                         />
                       </View>
 
@@ -458,7 +458,7 @@ export default function AIRecommendModal({
                           value={allergiesText}
                           onChangeText={setAllergiesText}
                           placeholder={t.recommend.allergiesPlaceholder}
-                          style={styles.input}
+                          style={{ backgroundColor: theme.colors.surface }}
                         />
                       </View>
 
@@ -471,7 +471,7 @@ export default function AIRecommendModal({
                           value={taste}
                           onChangeText={setTaste}
                           placeholder={t.recommend.tastePlaceholder}
-                          style={styles.input}
+                          style={{ backgroundColor: theme.colors.surface }}
                         />
                       </View>
                     </View>
@@ -611,9 +611,6 @@ const styles = StyleSheet.create({
     color: "#1D1B20",
     marginTop: 14,
     marginBottom: 6,
-  },
-  input: {
-    backgroundColor: "#FFFFFF",
   },
   chipRow: {
     flexDirection: "row",

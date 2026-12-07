@@ -1,274 +1,169 @@
 import React, { useEffect, useState } from "react";
-import { View, StyleSheet, FlatList, Platform } from "react-native";
-import {
-  Card,
-  Appbar,
-  Text,
-  Surface,
-  Button,
-  Chip,
-  IconButton,
-  TouchableRipple,
-  useTheme,
-} from "react-native-paper";
+import { View, StyleSheet, FlatList, ScrollView } from "react-native";
+import { Appbar, Button, Card, Dialog, IconButton, Portal, Surface, Text, TextInput, useTheme } from "react-native-paper";
 
-import {
-  getCartItems,
-  removeDishFromCart,
-  clearCart,
-  updateCartItemQuantity,
-} from "../storage/cartStorage";
-import { extractPriceNumber, formatPrice, getCurrencySymbol, getUserCurrencySymbol } from "../utils/price";
-import { getText } from "../i18n";
+import { getCartItems, removeDishFromCart, clearCart, updateCartItemQuantity } from "../storage/cartStorage";
+import { formatPrice, getCurrencySymbol, getUserCurrencySymbol } from "../utils/price";
+import { getText, getLanguageLabel, LANGUAGES, normalizeLanguage } from "../i18n";
+import { translateOrder } from "../api";
 import FloatingToolbar from "../components/FloatingToolbar";
 
-function getDishName(dish, fallback) {
-  return dish.translated_name || dish.original_name || fallback;
+function singlePrice(value) {
+  if (value === null || value === undefined || value === "") return null;
+  const text = String(value).trim().replace(/[￥¥$€£]/g, "").replace(/\b(?:usd|cad|aud|cny|rmb|eur|gbp)\b/gi, "").replace(/元/g, "").trim();
+  if (!/^\d+(?:\.\d{1,2})?$/.test(text)) return null;
+  const cents = Math.round(Number(text) * 100);
+  return Number.isSafeInteger(cents) ? cents : null;
+}
+
+function currencyFor(item, fallback) {
+  const price = String(item.dish?.price || "");
+  const explicit = price.match(/(?:USD|CAD|AUD|CNY|RMB|EUR|GBP|[￥¥$€£元])/i)?.[0];
+  const currency = explicit || item.dish?.currency || item.menuInfo?.currency || fallback;
+  return String(currency).replace(/^(cny|rmb|元|¥)$/i, "￥").replace(/^usd$/i, "$").toUpperCase();
 }
 
 export default function CartScreen({ onBack, targetLang, onOpenHistory, onOpenCart, onShare, onGoHome, onOpenSettings }) {
   const [items, setItems] = useState([]);
+  const [languageDialog, setLanguageDialog] = useState(false);
+  const [serverLang, setServerLang] = useState("en");
+  const [note, setNote] = useState("");
+  const [serverOrder, setServerOrder] = useState(null);
+  const [translating, setTranslating] = useState(false);
   const t = getText(targetLang);
   const theme = useTheme();
 
-  const loadCart = async () => {
-    const data = await getCartItems();
-    setItems(data);
+  useEffect(() => { getCartItems().then(setItems); }, []);
+
+  const sourceLanguage = items.find((item) => item.menuInfo?.source_language)?.menuInfo?.source_language || targetLang;
+  const fallbackCurrency = getUserCurrencySymbol() || getCurrencySymbol(sourceLanguage);
+  const currencies = new Set(items.map((item) => currencyFor(item, fallbackCurrency)));
+  const mixedCurrencies = currencies.size > 1;
+  const incomplete = items.some((item) => singlePrice(item.dish?.price) === null);
+  const totalCents = items.reduce((sum, item) => sum + (singlePrice(item.dish?.price) ?? 0) * (item.quantity || 1), 0);
+  const currency = currencies.values().next().value || fallbackCurrency;
+
+  const showOrder = async () => {
+    setTranslating(true);
+    const names = items.map((item) => item.dish?.original_name || item.dish?.translated_name || t.common.dishFallback);
+    const texts = note.trim() ? [...names, note.trim()] : names;
+    let translated = texts;
+    let failed = false;
+    try {
+      translated = await translateOrder(texts, serverLang);
+      if (!Array.isArray(translated) || translated.length !== texts.length) throw new Error("Invalid response");
+    } catch {
+      translated = texts;
+      failed = true;
+    }
+    setServerOrder({ names, translated, note: note.trim(), failed });
+    setLanguageDialog(false);
+    setTranslating(false);
   };
 
-  useEffect(() => {
-    loadCart();
-  }, []);
-
-  const cartSourceLanguage =
-    items.find((item) => item.menuInfo?.source_language)?.menuInfo?.source_language ||
-    targetLang;
-
-  const cartCurrencySymbol =
-    items.find((item) => item.menuInfo?.currency)?.menuInfo?.currency ||
-    getUserCurrencySymbol() ||
-    getCurrencySymbol(cartSourceLanguage);
-
-  const total = items.reduce((sum, item) => {
-    const num = extractPriceNumber(item.dish?.price);
-    const quantity = item.quantity || 1;
-  
-    return num !== null ? sum + num * quantity : sum;
-  }, 0);
+  if (serverOrder) {
+    const serverText = getText(serverLang).cart;
+    return (
+      <Surface style={[styles.screen, { backgroundColor: theme.colors.background }]}>
+        <Appbar.Header style={{ backgroundColor: theme.colors.background }}>
+          <Appbar.BackAction onPress={() => setServerOrder(null)} />
+          <Appbar.Content title={serverText.showOrder} />
+        </Appbar.Header>
+        <ScrollView contentContainerStyle={[styles.serverContent, serverLang === "ar" && { direction: "rtl" }]}>
+          <Text variant="titleLarge" style={{ color: theme.colors.onSurface }}>{serverText.orderIntroduction}</Text>
+          {items.map((item, index) => (
+            <View key={item.cartId} style={[styles.serverItem, { borderColor: theme.colors.outlineVariant }]}>
+              <Text variant="titleLarge" style={{ color: theme.colors.onSurface }}>{index + 1}. {serverOrder.translated[index]} × {item.quantity || 1}</Text>
+              {serverOrder.names[index] !== serverOrder.translated[index] && <Text style={{ color: theme.colors.onSurfaceVariant }}>{serverOrder.names[index]}</Text>}
+            </View>
+          ))}
+          {!!serverOrder.note && <View style={styles.serverItem}>
+            <Text variant="titleMedium" style={{ color: theme.colors.onSurface }}>{serverText.specialRequests}</Text>
+            <Text variant="bodyLarge" style={{ color: theme.colors.onSurface }}>{serverOrder.translated[items.length]}</Text>
+            {serverOrder.note !== serverOrder.translated[items.length] && <Text style={{ color: theme.colors.onSurfaceVariant }}>{serverOrder.note}</Text>}
+          </View>}
+          {serverOrder.failed && <Text style={{ color: theme.colors.error }}>{serverText.translationUnavailable}</Text>}
+        </ScrollView>
+      </Surface>
+    );
+  }
 
   return (
     <Surface style={[styles.screen, { backgroundColor: theme.colors.background }]}>
       <Appbar.Header style={{ backgroundColor: theme.colors.background }}>
         <Appbar.BackAction onPress={onBack || onGoHome} />
-        <Appbar.Content title={t.cart.heading} subtitle={`${items.length} ${t.cart.items} · ${t.cart.total}: ${cartCurrencySymbol}${total.toFixed(2)}`} />
-        <Appbar.Action icon="delete-outline" accessibilityLabel={t.cart.clear} onPress={async () => {
-          await clearCart();
-          setItems([]);
-        }} />
+        <Appbar.Content title={t.cart.heading} />
+        <Appbar.Action icon="delete-outline" accessibilityLabel={t.cart.clear} onPress={async () => { await clearCart(); setItems([]); }} />
       </Appbar.Header>
       <View style={styles.content}>
-
         <FlatList
           data={items}
           keyExtractor={(item) => item.cartId}
           renderItem={({ item }) => (
             <Card mode="elevated" style={[styles.card, { backgroundColor: theme.colors.surface }]}>
-              <Card.Content>
+              <Card.Content style={styles.cardContent}>
                 <View style={styles.row}>
                   <View style={styles.nameBox}>
-                    <Text variant="titleMedium" style={[styles.name, { color: theme.colors.onSurface }]}>
-                      {getDishName(item.dish, t.common.dishFallback)}
+                    <Text variant="titleMedium" style={[styles.name, { color: theme.colors.onSurface }]}>{item.dish?.translated_name || item.dish?.original_name || t.common.dishFallback}</Text>
+                    {!!item.dish?.original_name && item.dish.original_name !== item.dish.translated_name && <Text style={{ color: theme.colors.onSurfaceVariant }}>{item.dish.original_name}</Text>}
+                    <Text style={{ color: theme.colors.primary, fontWeight: "700" }}>
+                      {formatPrice(item.dish?.price, { sourceLanguage: item.menuInfo?.source_language || sourceLanguage, currency: item.menuInfo?.currency || item.dish?.currency, targetLanguage: targetLang }) || t.cart.priceUnavailable}
                     </Text>
-
-                    <Text style={[styles.original, { color: theme.colors.onSurfaceVariant }]}>
-                      {item.dish?.original_name}
-                    </Text>
-
-                    {!!item.menuInfo?.restaurant_type && (
-                      <Text style={[styles.restaurant, { color: theme.colors.onSurfaceVariant }]}>
-                        {item.menuInfo.restaurant_type}
-                      </Text>
-                    )}
                   </View>
-
-                  {!!item.dish?.price && (
-                    <View style={styles.priceContainer}>
-                      <Text style={styles.priceText}>
-                        {formatPrice(item.dish.price, {
-                          sourceLanguage: item.menuInfo?.source_language || cartSourceLanguage,
-                          currency: item.menuInfo?.currency || item.dish?.currency,
-                          targetLanguage: targetLang,
-                        })}
-                      </Text>
-                    </View>
-                  )}
+                  <View style={styles.controls}>
+                    <IconButton icon="minus-circle-outline" size={22} accessibilityLabel="−" onPress={async () => setItems(await updateCartItemQuantity(item.cartId, (item.quantity || 1) - 1))} />
+                    <Text style={{ color: theme.colors.onSurface }}>{item.quantity || 1}</Text>
+                    <IconButton icon="plus-circle-outline" size={22} accessibilityLabel="+" onPress={async () => setItems(await updateCartItemQuantity(item.cartId, (item.quantity || 1) + 1))} />
+                    <IconButton icon="trash-can-outline" size={20} accessibilityLabel={t.cart.remove} onPress={async () => setItems(await removeDishFromCart(item.cartId))} />
+                  </View>
                 </View>
-                <View style={styles.quantityRow}>
-                    <TouchableRipple
-                        borderless
-                        style={styles.quantityBtn}
-                        onPress={async () => {
-                          const updated = await updateCartItemQuantity(
-                              item.cartId,
-                              (item.quantity || 1) - 1
-                          );
-                          setItems(updated);
-                        }}
-                    >
-                        <Text style={styles.quantityBtnText}>-</Text>
-                    </TouchableRipple>
-
-                    <Text style={[styles.quantityText, { color: theme.colors.onSurface }]}>
-                        {item.quantity || 1}
-                    </Text>
-
-                    <TouchableRipple
-                        borderless
-                        style={styles.quantityBtn}
-                        onPress={async () => {
-                          const updated = await updateCartItemQuantity(
-                              item.cartId,
-                              (item.quantity || 1) + 1
-                          );
-                          setItems(updated);
-                        }}
-                    >
-                        <Text style={styles.quantityBtnText}>+</Text>
-                    </TouchableRipple>
-                </View>
-                <Button
-                  mode="text"
-                  icon="trash-can-outline"
-                  onPress={async () => {
-                    const updated = await removeDishFromCart(item.cartId);
-                    setItems(updated);
-                  }}
-                >
-                  {t.cart.remove}
-                </Button>
               </Card.Content>
             </Card>
           )}
-          ListEmptyComponent={
-            <Text style={[styles.empty, { color: theme.colors.onSurfaceVariant }]}>
-              {t.cart.empty}
-            </Text>
-          }
+          ListEmptyComponent={<Text style={[styles.empty, { color: theme.colors.onSurfaceVariant }]}>{t.cart.empty}</Text>}
         />
+        {items.length > 0 && <View style={[styles.summary, { borderColor: theme.colors.outlineVariant }]}>
+          <Text variant="titleMedium" style={{ color: theme.colors.onSurface }}>
+            {t.cart.subtotalBeforeTax}: {mixedCurrencies ? "—" : `${currency}${(totalCents / 100).toFixed(2)}`}
+          </Text>
+          {mixedCurrencies && <Text style={{ color: theme.colors.error }}>{t.cart.mixedCurrencies}</Text>}
+          {incomplete && <Text style={{ color: theme.colors.onSurfaceVariant }}>{t.cart.incompletePrices}</Text>}
+          <Button mode="contained" onPress={() => { setServerLang(normalizeLanguage(sourceLanguage)); setLanguageDialog(true); }}>{t.cart.showServer}</Button>
+        </View>}
       </View>
-      <FloatingToolbar
-        activeKey="cart"
-        targetLang={targetLang}
-        onGoHome={onGoHome || onBack}
-        onShare={() => onShare && onShare(null, t.cart.shareMessage)}
-        onOpenHistory={onOpenHistory}
-        onOpenCart={onOpenCart}
-        onOpenPreferences={onOpenSettings}
-      />
+      <FloatingToolbar activeKey="cart" targetLang={targetLang} onGoHome={onGoHome || onBack} onShare={() => onShare && onShare(null, t.cart.shareMessage)} onOpenHistory={onOpenHistory} onOpenCart={onOpenCart} onOpenPreferences={onOpenSettings} />
+      <Portal>
+        <Dialog visible={languageDialog} onDismiss={() => !translating && setLanguageDialog(false)}>
+          <Dialog.Title>{t.cart.serverLanguage}</Dialog.Title>
+          <Dialog.ScrollArea style={{ maxHeight: 300 }}>
+            <ScrollView>
+              {LANGUAGES.map(({ code, flag }) => <Button key={code} mode={serverLang === code ? "contained-tonal" : "text"} onPress={() => setServerLang(code)}>{flag} {getLanguageLabel(targetLang, code)}</Button>)}
+            </ScrollView>
+          </Dialog.ScrollArea>
+          <Dialog.Content>
+            <TextInput mode="outlined" label={t.cart.specialRequestsOptional} value={note} onChangeText={setNote} maxLength={300} multiline style={{ backgroundColor: theme.colors.surface }} />
+          </Dialog.Content>
+          <Dialog.Actions>
+            <Button disabled={translating} onPress={() => setLanguageDialog(false)}>{t.cart.cancelOrderView}</Button>
+            <Button loading={translating} disabled={translating} onPress={showOrder}>{t.cart.showOrder}</Button>
+          </Dialog.Actions>
+        </Dialog>
+      </Portal>
     </Surface>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-    backgroundColor: "#FDF8F3",
-  },
-  content: {
-    flex: 1,
-    padding: 16,
-    alignSelf: "center",
-    width: "100%",
-    maxWidth: 960,
-  },
-  summaryCard: {
-    borderRadius: 28,
-    marginBottom: 18,
-    backgroundColor: "#FFFFFF",
-  },
-  summaryHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  title: {
-    fontWeight: "800",
-  },
-  subtitle: {
-    marginTop: 6,
-    color: "#625B71",
-  },
-  card: {
-    borderRadius: 22,
-    marginBottom: 12,
-    backgroundColor: "#FFFFFF",
-  },
-  row: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    gap: 12,
-  },
-  nameBox: {
-    flex: 1,
-  },
-  name: {
-    fontWeight: "700",
-  },
-  original: {
-    marginTop: 4,
-    color: "#79747E",
-    fontStyle: "italic",
-  },
-  restaurant: {
-    marginTop: 6,
-    color: "#625B71",
-  },
-  priceContainer: {
-    backgroundColor: "#E8DEF8",
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 8,
-    alignSelf: "flex-start",
-    maxHeight: 24,
-  },
-  priceText: {
-    color: "#6750A4",
-    fontWeight: "700",
-    fontSize: 12,
-  },
-  quantityRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "flex-end",
-    gap: 10,
-    marginTop: 12,
-  },
-  quantityBtn: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: "#6750A4",
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "transparent",
-  },
-  quantityBtnText: {
-    fontSize: 14,
-    fontWeight: "700",
-    color: "#6750A4",
-    textAlign: "center",
-    lineHeight: Platform.OS === 'web' ? 20 : 22,
-  },
-  quantityText: {
-    fontSize: 18,
-    fontWeight: "700",
-    minWidth: 28,
-    textAlign: "center",
-  },
-  empty: {
-    textAlign: "center",
-    marginTop: 32,
-    color: "#625B71",
-  },
+  screen: { flex: 1 },
+  content: { flex: 1, paddingHorizontal: 12, paddingTop: 8, alignSelf: "center", width: "100%", maxWidth: 960 },
+  card: { borderRadius: 16, marginBottom: 8 },
+  cardContent: { paddingVertical: 10 },
+  row: { flexDirection: "row", alignItems: "center", gap: 4 },
+  nameBox: { flex: 1, gap: 2 },
+  name: { fontWeight: "700" },
+  controls: { flexDirection: "row", alignItems: "center" },
+  summary: { paddingVertical: 10, gap: 5, borderTopWidth: StyleSheet.hairlineWidth },
+  empty: { textAlign: "center", marginTop: 32 },
+  serverContent: { padding: 24, gap: 16 },
+  serverItem: { paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth, gap: 4 },
 });

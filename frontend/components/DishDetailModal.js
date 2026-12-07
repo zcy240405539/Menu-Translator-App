@@ -373,7 +373,7 @@ export default function DishDetailModal({
                         {ingredients.length > 0 ? (
                           <View style={styles.chipRow}>
                             {ingredients.map((item, index) => (
-                              <Chip key={`${item}-${index}`} style={styles.infoChip}>
+                              <Chip key={`${item}-${index}`} style={{ backgroundColor: theme.colors.secondaryContainer }} textStyle={{ color: theme.colors.onSecondaryContainer }}>
                                 {item}
                               </Chip>
                             ))}
@@ -389,7 +389,7 @@ export default function DishDetailModal({
                         {allergens.length > 0 ? (
                           <View style={styles.chipRow}>
                             {allergens.map((item, index) => (
-                              <Chip key={`${item}-${index}`} style={styles.warningChip}>
+                              <Chip key={`${item}-${index}`} style={{ backgroundColor: theme.colors.errorContainer }} textStyle={{ color: theme.colors.onErrorContainer }}>
                                 {item}
                               </Chip>
                             ))}
@@ -402,7 +402,7 @@ export default function DishDetailModal({
                       <Divider />
 
                       <InfoSection title={t.spicyLevel}>
-                        <Chip style={styles.infoChip}>
+                        <Chip style={{ backgroundColor: theme.colors.secondaryContainer }} textStyle={{ color: theme.colors.onSecondaryContainer }}>
                           {mergedDish.spicy_level ?? 0} / 5
                         </Chip>
                       </InfoSection>
@@ -518,7 +518,7 @@ export default function DishDetailModal({
                       {ingredients.length > 0 ? (
                         <View style={styles.chipRow}>
                           {ingredients.map((item, index) => (
-                            <Chip key={`${item}-${index}`} style={styles.infoChip}>
+                            <Chip key={`${item}-${index}`} style={{ backgroundColor: theme.colors.secondaryContainer }} textStyle={{ color: theme.colors.onSecondaryContainer }}>
                               {item}
                             </Chip>
                           ))}
@@ -534,7 +534,7 @@ export default function DishDetailModal({
                       {allergens.length > 0 ? (
                         <View style={styles.chipRow}>
                           {allergens.map((item, index) => (
-                            <Chip key={`${item}-${index}`} style={styles.warningChip}>
+                            <Chip key={`${item}-${index}`} style={{ backgroundColor: theme.colors.errorContainer }} textStyle={{ color: theme.colors.onErrorContainer }}>
                               {item}
                             </Chip>
                           ))}
@@ -547,7 +547,7 @@ export default function DishDetailModal({
                     <Divider />
 
                     <InfoSection title={t.spicyLevel}>
-                      <Chip style={styles.infoChip}>
+                      <Chip style={{ backgroundColor: theme.colors.secondaryContainer }} textStyle={{ color: theme.colors.onSecondaryContainer }}>
                         {mergedDish.spicy_level ?? 0} / 5
                       </Chip>
                     </InfoSection>
@@ -721,12 +721,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     flexWrap: "wrap",
     gap: 8,
-  },
-  infoChip: {
-    backgroundColor: "#F3EDF7",
-  },
-  warningChip: {
-    backgroundColor: "#FCEEEE",
   },
   addButton: {
     borderRadius: 100,

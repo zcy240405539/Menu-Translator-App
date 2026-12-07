@@ -441,7 +441,19 @@
     "total": "Total",
     "remove": "Eliminar",
     "empty": "Aún no se han añadido platos.",
-    "clear": "Vaciar pedido"
+    "clear": "Vaciar pedido",
+    "subtotalBeforeTax": "Subtotal antes de impuestos",
+    "incompletePrices": "Algunos precios no están disponibles o no son claros",
+    "showServer": "Mostrar pedido al camarero",
+    "serverLanguage": "Elige el idioma del camarero",
+    "specialRequestsOptional": "Peticiones especiales (opcional)",
+    "orderIntroduction": "Hola, queremos pedir los siguientes platos:",
+    "specialRequests": "Peticiones especiales",
+    "translationUnavailable": "Traducción no disponible. Se muestra el original.",
+    "showOrder": "Mostrar pedido",
+    "cancelOrderView": "Cancelar",
+    "priceUnavailable": "Precio no disponible",
+    "mixedCurrencies": "No se pueden sumar monedas distintas"
   },
   "history": {
     "title": "Historial del menú",
