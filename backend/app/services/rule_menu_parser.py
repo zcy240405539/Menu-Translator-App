@@ -220,6 +220,13 @@ def _is_probable_description(text: str) -> bool:
     return stripped[0].islower()
 
 
+def _is_section_description(text: str) -> bool:
+    stripped = (text or "").strip()
+    return (len(stripped.split()) >= 7 and bool(re.search(r"[.!?。！？]$", stripped))) or (
+        len(stripped.split()) >= 3 and bool(re.search(r"[!?！？]$", stripped))
+    )
+
+
 def _looks_like_section(
     text: str,
     heading_level: int,
@@ -376,13 +383,19 @@ def parse_menu_markdown_with_rules(
         if not current_section:
             continue
 
+        if not pending and not heading_level and _is_section_description(text):
+            continue
+
         if pending and _is_probable_description(text):
             pending["description_original"] = " ".join(
                 part for part in [pending.get("description_original"), text] if part
             )
             continue
 
-        body, price = _split_trailing_price(text, source_lang)
+        if heading_level >= 2 and _is_price_only(next_text, source_lang):
+            body, price = text, None
+        else:
+            body, price = _split_trailing_price(text, source_lang)
         name, description = _split_name_description(body)
         if not name or _is_price_only(name, source_lang) or _looks_like_noise(name):
             continue

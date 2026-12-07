@@ -20,6 +20,21 @@ def test_html_extraction_keeps_repeated_prices_in_distinct_items():
     assert "Privacy" not in markdown
 
 
+def test_html_extraction_omits_nested_links_navigation_and_signup_forms():
+    html = '''
+    <ul><li><a data-target="#breakfast">Breakfast</a></li></ul>
+    <h1>Breakfast</h1><p>Start your day with our delicious breakfast favorites.</p>
+    <a href="/dish"><div><h3>Family meal for 4</h3><p>$49</p></div></a>
+    <div class="render-form"><p>Sign up for offers</p><form><label>First Name</label></form></div>
+    '''
+    markdown = document_text_service._extract_html_markdown_fast(html)
+    assert markdown.count("Family meal for 4") == 1
+    assert markdown.count("Breakfast") == 1
+    assert "$49" in markdown
+    assert "Sign up" not in markdown
+    assert "First Name" not in markdown
+
+
 def test_pdf_auto_prefers_document_ai(monkeypatch=None):
     calls = []
 
