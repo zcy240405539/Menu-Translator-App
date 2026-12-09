@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ExternalLink, Globe, Play } from "lucide-react";
 import { useEffect, useState } from "react";
-import { ANDROID_PLAY_STORE_URL, APPLE_APP_STORE_URL } from "@/lib/appLinks";
+import { AMAZON_APP_STORE_URL, ANDROID_PLAY_STORE_URL, APPLE_APP_STORE_URL } from "@/lib/appLinks";
 import { useText } from "@/hooks/useText";
 import {
   DEFAULT_LANGUAGE,
@@ -96,6 +96,15 @@ export default function DownloadAppPage() {
                 className="h-5 w-auto object-contain"
               />
               <span>Apple App Store</span>
+              <ExternalLink className="h-4 w-4" aria-hidden />
+            </a>
+            <a
+              href={AMAZON_APP_STORE_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex min-h-14 items-center justify-center gap-3 rounded-xl bg-gray-900 px-5 py-3 text-center font-bold text-white shadow-sm transition-colors hover:bg-gray-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-700 sm:col-span-2"
+            >
+              <span>Amazon Appstore</span>
               <ExternalLink className="h-4 w-4" aria-hidden />
             </a>
           </div>

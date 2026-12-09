@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import AdsterraAds, { type AdsterraPlacement } from "@/components/AdsterraAds";
 import SiteFooter from "@/components/SiteFooter";
+import AppearanceControls from "@/components/AppearanceControls";
 import { getText } from "@/lib/i18n";
 import { localizedAlternates } from "@/lib/seo";
 import "./globals.css";
@@ -74,6 +75,7 @@ export default function RootLayout({
       <body className="flex min-h-full flex-col">
         {children}
         <AdsterraAds enabled={adsterraEnabled} desktop={desktopAd} mobile={mobileAd} />
+        <AppearanceControls />
         <SiteFooter />
       </body>
     </html>
