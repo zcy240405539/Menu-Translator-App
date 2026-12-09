@@ -22,6 +22,10 @@ export default function TranslateMenuPdfPage() {
           <li>Review the translated dishes and add your choices to the order list.</li>
         </ol>
         <p className="mt-6 leading-8">For scanned PDFs, clear, legible pages help recognition. Confirm ingredients, allergens, and prices directly with restaurant staff.</p>
+        <h2 className="mt-10 text-2xl font-bold">Preparing a menu PDF</h2>
+        <p className="mt-4 leading-8">Save the restaurant&apos;s menu directly when possible. A PDF can contain selectable text, scanned pages, or both. If a scan is difficult to read, take a clear photo of the relevant page and try that instead.</p>
+        <h2 className="mt-10 text-2xl font-bold">Review the translated menu</h2>
+        <p className="mt-4 leading-8">Compare each translated dish with its original name and check the price and currency shown by the restaurant. Descriptions can help explain unfamiliar food, while the order list keeps chosen dishes together for the table.</p>
         <a className="mt-8 inline-block rounded-xl bg-purple-700 px-5 py-3 font-bold text-white" href="/">Translate a menu for free</a>
       </article>
     </main>

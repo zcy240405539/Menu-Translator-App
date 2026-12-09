@@ -25,7 +25,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   }));
   const guides = ["/japanese-menu-translator/", "/translate-menu-pdf/"].map((path) => ({
     url: `${SITE_URL}${path}`,
-    lastModified: SEO_CONTENT_LAST_MODIFIED,
+    lastModified: new Date("2026-12-09T00:00:00Z"),
   }));
   return [...localizedPages, ...legalPages, ...guides];
 }
