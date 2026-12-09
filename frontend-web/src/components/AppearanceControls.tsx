@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Accessibility } from "lucide-react";
 
 type Appearance = "system" | "light" | "dark";
 
@@ -30,22 +31,29 @@ export default function AppearanceControls() {
 
   useEffect(() => {
     if (!ready) return;
-    const media = window.matchMedia("(prefers-color-scheme: dark)");
-    const apply = () => document.documentElement.classList.toggle("dark", appearance === "dark" || (appearance === "system" && media.matches));
+    const media = typeof window.matchMedia === "function" ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+    const apply = () => {
+      const hour = new Date().getHours();
+      const systemDark = media && media.media !== "not all" ? media.matches : hour >= 19 || hour < 7;
+      document.documentElement.classList.toggle("dark", appearance === "dark" || (appearance === "system" && systemDark));
+    };
     apply();
     document.documentElement.classList.toggle("accessible-mode", accessible);
     try {
       localStorage.setItem("menu-web-appearance", appearance);
       localStorage.setItem("menu-web-accessible", String(accessible));
     } catch { /* Settings still work for this visit. */ }
-    media.addEventListener("change", apply);
-    return () => media.removeEventListener("change", apply);
+    media?.addEventListener?.("change", apply);
+    const timer = window.setInterval(apply, 60_000);
+    return () => { media?.removeEventListener?.("change", apply); window.clearInterval(timer); };
   }, [appearance, accessible, ready]);
 
   return (
     <section className="appearance-controls" aria-label={chinese ? "显示和无障碍设置" : "Display and accessibility settings"}>
       <details>
-        <summary>{chinese ? "显示与无障碍设置" : "Display & accessibility"}</summary>
+        <summary aria-label={chinese ? "显示与无障碍设置" : "Display and accessibility settings"} title={chinese ? "显示与无障碍设置" : "Display and accessibility settings"}>
+          <Accessibility aria-hidden="true" size={21} />
+        </summary>
         <div className="appearance-options">
           <label htmlFor="web-appearance">{chinese ? "外观" : "Appearance"}</label>
           <select id="web-appearance" value={appearance} onChange={(event) => setAppearance(event.target.value as Appearance)}>

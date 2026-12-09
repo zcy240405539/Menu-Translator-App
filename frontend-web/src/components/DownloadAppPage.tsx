@@ -70,7 +70,7 @@ export default function DownloadAppPage() {
           <h1 className="mt-4 w-full max-w-full break-words text-4xl font-extrabold leading-tight text-gray-950 sm:text-5xl">{text.download.title}</h1>
           <p className="mt-6 w-full max-w-2xl break-words text-lg leading-8 text-gray-600">{text.download.description}</p>
 
-          <div className="mt-9 grid w-full max-w-xl gap-3 sm:grid-cols-2">
+          <div className="mt-9 grid w-full max-w-xl gap-3">
             <a
               href={ANDROID_PLAY_STORE_URL}
               target="_blank"
@@ -102,8 +102,9 @@ export default function DownloadAppPage() {
               href={AMAZON_APP_STORE_URL}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex min-h-14 items-center justify-center gap-3 rounded-xl bg-gray-900 px-5 py-3 text-center font-bold text-white shadow-sm transition-colors hover:bg-gray-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-700 sm:col-span-2"
+              className="inline-flex min-h-14 items-center justify-center gap-3 rounded-xl bg-[#ff9900] px-5 py-3 text-center font-bold text-[#111827] shadow-sm transition-colors hover:bg-[#e88b00] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-700"
             >
+              <Image src="/amazon-logo.svg" alt="" width={22} height={22} aria-hidden="true" />
               <span>Amazon Appstore</span>
               <ExternalLink className="h-4 w-4" aria-hidden />
             </a>
