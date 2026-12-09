@@ -189,8 +189,12 @@ body:has(.adsterra-slot[data-adsterra-active="true"]) {
 .dark .border-purple-100, .dark .border-purple-200, .dark .border-gray-200, .dark .border-gray-300 { border-color: #64546f; }
 .dark .adsterra-slot[data-adsterra-active="true"] { background: #24212b; border-color: #64546f; }
 .appearance-controls { position: absolute; top: .65rem; right: 1rem; z-index: 60; color: var(--foreground); }
-body:has(.appearance-controls) header > div:first-child { padding-right: 4rem; }
-body:has(.appearance-controls) header.mb-8 { padding-right: 4rem; }
+body:has(.appearance-controls:not(.in-header)) header > div:first-child { padding-right: 4rem; }
+body:has(.appearance-controls:not(.in-header)) header.mb-8 { padding-right: 4rem; }
+.appearance-controls.in-header { position: relative; top: auto; right: auto; z-index: auto; color: inherit; }
+.appearance-controls.in-header summary { width: 2.25rem; height: 2.25rem; }
+.appearance-controls.in-header summary:hover { background: #faf5ff; color: #9333ea; }
+.dark .appearance-controls.in-header summary:hover { background: #352a42; color: #e4c6ff; }
 .appearance-controls summary { display: flex; width: 2.75rem; height: 2.75rem; align-items: center; justify-content: center; cursor: pointer; border-radius: .5rem; list-style: none; }
 .appearance-controls summary::-webkit-details-marker { display: none; }
 .appearance-controls summary:hover { background: var(--muted); }

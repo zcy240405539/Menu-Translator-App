@@ -404,6 +404,7 @@ export default function HomePage({
             <Link href={accountHref} prefetch={false} className="flex h-9 w-9 items-center justify-center rounded-lg transition-colors hover:bg-purple-50 hover:text-purple-600" aria-label={text.nav.account}>
               <User className="h-5 w-5" />
             </Link>
+            <span id="appearance-controls-slot" />
           </div>
         </div>
       </header>

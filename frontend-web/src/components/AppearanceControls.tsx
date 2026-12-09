@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { Accessibility } from "lucide-react";
 
 type Appearance = "system" | "light" | "dark";
@@ -10,6 +11,15 @@ export default function AppearanceControls() {
   const [accessible, setAccessible] = useState(false);
   const [chinese, setChinese] = useState(false);
   const [ready, setReady] = useState(false);
+  const [headerSlot, setHeaderSlot] = useState<HTMLElement | null>(null);
+
+  useEffect(() => {
+    const updateSlot = () => setHeaderSlot(document.getElementById("appearance-controls-slot"));
+    const observer = new MutationObserver(updateSlot);
+    observer.observe(document.body, { childList: true, subtree: true });
+    queueMicrotask(updateSlot);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -48,11 +58,11 @@ export default function AppearanceControls() {
     return () => { media?.removeEventListener?.("change", apply); window.clearInterval(timer); };
   }, [appearance, accessible, ready]);
 
-  return (
-    <section className="appearance-controls" aria-label={chinese ? "显示和无障碍设置" : "Display and accessibility settings"}>
+  const controls = (
+    <section className={`appearance-controls${headerSlot ? " in-header" : ""}`} aria-label={chinese ? "显示和无障碍设置" : "Display and accessibility settings"}>
       <details>
         <summary aria-label={chinese ? "显示与无障碍设置" : "Display and accessibility settings"} title={chinese ? "显示与无障碍设置" : "Display and accessibility settings"}>
-          <Accessibility aria-hidden="true" size={21} />
+          <Accessibility aria-hidden="true" size={20} />
         </summary>
         <div className="appearance-options">
           <label htmlFor="web-appearance">{chinese ? "外观" : "Appearance"}</label>
@@ -69,4 +79,5 @@ export default function AppearanceControls() {
       </details>
     </section>
   );
+  return headerSlot ? createPortal(controls, headerSlot) : controls;
 }
