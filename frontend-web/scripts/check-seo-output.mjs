@@ -39,7 +39,11 @@ assert.ok(oldPrivacy.includes('name="robots" content="noindex, follow"'), "Old p
 assert.ok(oldPrivacy.includes('href="https://aimenu.us.kg/privacy-policy/"'), "Old privacy route must canonicalize to the current policy");
 
 const sitemap = fs.readFileSync(path.join(output, "sitemap.xml"), "utf8");
-assert.equal((sitemap.match(/<url>/g) || []).length, 86, "Sitemap must list every canonical localized page plus legal pages");
+assert.equal((sitemap.match(/<url>/g) || []).length, 88, "Sitemap must list localized pages, legal pages, and English guides");
+for (const route of ["japanese-menu-translator", "translate-menu-pdf"]) {
+  assert.ok(sitemap.includes(`https://aimenu.us.kg/${route}/`), `${route} is missing from the sitemap`);
+  assert.ok(htmlFor(route).includes(`href="https://aimenu.us.kg/${route}/"`), `${route} lost its canonical URL`);
+}
 assert.ok(sitemap.includes("<lastmod>2026-09-24T00:00:00.000Z</lastmod>"), "Sitemap lost its verified content revision date");
 assert.ok(!sitemap.includes("<changefreq>"), "Google-ignored changefreq values must stay out of the sitemap");
 assert.ok(!sitemap.includes("<priority>"), "Google-ignored priority values must stay out of the sitemap");

@@ -80,6 +80,15 @@ export default function PublisherPage({
           ))}
         </div>
 
+        {lang === "en" && (pageKey === "guide" || pageKey === "examples") && (
+          <section className="mt-14 border-t border-purple-100 pt-8">
+            <h2 className="text-xl font-bold">More menu translation guides</h2>
+            <ul className="mt-4 space-y-3 text-purple-700 underline">
+              <li><a href="/japanese-menu-translator/">Translate a Japanese menu</a></li>
+              <li><a href="/translate-menu-pdf/">Translate a restaurant menu PDF</a></li>
+            </ul>
+          </section>
+        )}
         <section className="mt-14 border-t border-purple-100 pt-8">
           <h2 className="text-xl font-bold">{publisher.contactTitle}</h2>
           <p className="mt-3 leading-7 text-gray-700">{publisher.contactText}</p>
