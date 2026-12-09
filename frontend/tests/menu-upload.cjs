@@ -72,7 +72,7 @@ async function check(os) {
   const native = Object.fromEntries(['View', 'Image', 'ScrollView', 'KeyboardAvoidingView'].map(n => [n, component(n)]));
   Object.assign(native, { Platform: { OS: os }, StyleSheet: { create: x => x },
     useWindowDimensions: () => ({ width: 390 }), Alert: { alert: (...args) => alerts.push(args) } });
-  const paper = Object.fromEntries(['Button', 'Card', 'Text', 'Surface', 'Menu', 'ActivityIndicator', 'Portal', 'Dialog', 'TextInput'].map(n => [n, component(n)]));
+  const paper = Object.fromEntries(['Button', 'Card', 'Text', 'Surface', 'Menu', 'ActivityIndicator', 'Portal', 'Dialog', 'TextInput', 'Icon'].map(n => [n, component(n)]));
   paper.Card.Content = component('Card.Content');
   paper.Menu.Item = component('Menu.Item');
   paper.TextInput.Icon = component('TextInput.Icon');

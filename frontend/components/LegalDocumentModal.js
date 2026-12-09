@@ -1,10 +1,12 @@
 import React from "react";
-import { Modal, ScrollView, StyleSheet, View } from "react-native";
+import { ScrollView, StyleSheet, View } from "react-native";
 import { Appbar, Surface, Text, useTheme } from "react-native-paper";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { getLegalContent } from "../legalContent";
 
 export default function LegalDocumentModal({ visible, kind, targetLang, onClose }) {
   const theme = useTheme();
+  const insets = useSafeAreaInsets();
   const legal = getLegalContent(targetLang);
   const document = legal[kind];
 
@@ -17,7 +19,7 @@ export default function LegalDocumentModal({ visible, kind, targetLang, onClose 
           <Appbar.BackAction onPress={onClose} />
           <Appbar.Content title={document.title} />
         </Appbar.Header>
-        <ScrollView contentContainerStyle={styles.content}>
+        <ScrollView style={styles.scroll} contentContainerStyle={[styles.content, { paddingBottom: 112 + insets.bottom }]}>
           <Text variant="labelLarge" style={{ color: theme.colors.primary }}>
             {legal.common.brand}
           </Text>
@@ -45,7 +47,8 @@ export default function LegalDocumentModal({ visible, kind, targetLang, onClose 
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  content: { width: "100%", maxWidth: 760, alignSelf: "center", padding: 24, paddingBottom: 48 },
+  scroll: { flex: 1 },
+  content: { width: "100%", maxWidth: 760, alignSelf: "center", padding: 24 },
   title: { marginTop: 10, fontWeight: "800" },
   intro: { marginTop: 22, fontSize: 16, lineHeight: 25 },
   section: { marginTop: 28 },

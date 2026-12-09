@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { View, StyleSheet, FlatList, ScrollView } from "react-native";
+import { View, StyleSheet, FlatList, ScrollView, useWindowDimensions } from "react-native";
 import { Appbar, Button, Card, Dialog, IconButton, Portal, Surface, Text, TextInput, useTheme } from "react-native-paper";
 
 import { getCartItems, removeDishFromCart, clearCart, updateCartItemQuantity } from "../storage/cartStorage";
@@ -33,6 +33,8 @@ export default function CartScreen({ onBack, targetLang, onOpenHistory, onOpenCa
   const [translating, setTranslating] = useState(false);
   const t = getText(targetLang);
   const theme = useTheme();
+  const { width, height, fontScale } = useWindowDimensions();
+  const compactLayout = width < 390 || fontScale > 1.2;
 
   useEffect(() => { getCartItems().then(setItems); }, []);
 
@@ -131,7 +133,7 @@ export default function CartScreen({ onBack, targetLang, onOpenHistory, onOpenCa
           renderItem={({ item }) => (
             <Card mode="elevated" style={[styles.card, { backgroundColor: theme.colors.surface }]}>
               <Card.Content style={styles.cardContent}>
-                <View style={styles.row}>
+                <View style={[styles.row, compactLayout && styles.rowCompact]}>
                   <View style={styles.nameBox}>
                     <Text variant="titleMedium" style={[styles.name, { color: theme.colors.onSurface }]}>{item.dish?.translated_name || item.dish?.original_name || t.common.dishFallback}</Text>
                     {!!item.dish?.original_name && item.dish.original_name !== item.dish.translated_name && <Text style={{ color: theme.colors.onSurfaceVariant }}>{item.dish.original_name}</Text>}
@@ -150,21 +152,21 @@ export default function CartScreen({ onBack, targetLang, onOpenHistory, onOpenCa
             </Card>
           )}
           ListEmptyComponent={<Text style={[styles.empty, { color: theme.colors.onSurfaceVariant }]}>{t.cart.empty}</Text>}
-        />
-        {items.length > 0 && <View style={[styles.summary, { borderColor: theme.colors.outlineVariant }]}>
+          ListFooterComponent={items.length > 0 && <View style={[styles.summary, { borderColor: theme.colors.outlineVariant }]}>
           <Text variant="titleMedium" style={{ color: theme.colors.onSurface }}>
             {t.cart.subtotalBeforeTax}: {mixedCurrencies ? "—" : `${currency}${(totalCents / 100).toFixed(2)}`}
           </Text>
           {mixedCurrencies && <Text style={{ color: theme.colors.error }}>{t.cart.mixedCurrencies}</Text>}
           {incomplete && <Text style={{ color: theme.colors.onSurfaceVariant }}>{t.cart.incompletePrices}</Text>}
           <Button mode="contained" onPress={() => { setServerLang(normalizeLanguage(sourceLanguage)); setLanguageDialog(true); }}>{t.cart.showServer}</Button>
-        </View>}
+          </View>}
+        />
       </View>
       <FloatingToolbar activeKey="cart" targetLang={targetLang} onGoHome={onGoHome || onBack} onShare={() => onShare && onShare(null, t.cart.shareMessage)} onOpenHistory={onOpenHistory} onOpenCart={onOpenCart} onOpenPreferences={onOpenSettings} />
       <Portal>
         <Dialog visible={languageDialog} onDismiss={() => !translating && setLanguageDialog(false)}>
           <Dialog.Title>{t.cart.serverLanguage}</Dialog.Title>
-          <Dialog.ScrollArea style={{ maxHeight: 300 }}>
+          <Dialog.ScrollArea style={{ maxHeight: Math.max(80, Math.min(300, height * 0.3)) }}>
             <ScrollView>
               {LANGUAGES.map(({ code, flag }) => <Button key={code} mode={serverLang === code ? "contained-tonal" : "text"} onPress={() => setServerLang(code)}>{flag} {getLanguageLabel(targetLang, code)}</Button>)}
             </ScrollView>
@@ -188,9 +190,10 @@ const styles = StyleSheet.create({
   card: { borderRadius: 16, marginBottom: 8 },
   cardContent: { paddingVertical: 10 },
   row: { flexDirection: "row", alignItems: "center", gap: 4 },
+  rowCompact: { flexDirection: "column", alignItems: "stretch" },
   nameBox: { flex: 1, gap: 2 },
   name: { fontWeight: "700" },
-  controls: { flexDirection: "row", alignItems: "center" },
+  controls: { flexDirection: "row", alignItems: "center", justifyContent: "flex-end" },
   summary: { paddingVertical: 10, gap: 5, borderTopWidth: StyleSheet.hairlineWidth },
   empty: { textAlign: "center", marginTop: 32 },
   serverContent: { padding: 24, gap: 16 },

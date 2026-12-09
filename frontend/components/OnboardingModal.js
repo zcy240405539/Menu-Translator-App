@@ -1,6 +1,7 @@
 import React, { useState } from "react";
-import { Modal, StyleSheet, View } from "react-native";
+import { Modal, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
 import { Button, Icon, Surface, Text, useTheme } from "react-native-paper";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { getText } from "../i18n";
 
 const ICONS = ["camera-outline", "translate", "food-apple-outline", "lightbulb-on-outline"];
@@ -8,6 +9,9 @@ const ICONS = ["camera-outline", "translate", "food-apple-outline", "lightbulb-o
 export default function OnboardingModal({ visible, targetLang, onComplete }) {
   const [step, setStep] = useState(0);
   const theme = useTheme();
+  const insets = useSafeAreaInsets();
+  const { height, fontScale } = useWindowDimensions();
+  const iconSize = height < 700 || fontScale > 1.2 ? 128 : 200;
   const text = getText(targetLang).onboarding;
   const current = text.steps[step];
   const isLast = step === text.steps.length - 1;
@@ -29,7 +33,7 @@ export default function OnboardingModal({ visible, targetLang, onComplete }) {
   return (
     <Modal visible={visible} animationType="fade" onRequestClose={finish}>
       <Surface 
-        style={[styles.screen, { backgroundColor: theme.colors.background }]}
+        style={[styles.screen, { backgroundColor: theme.colors.background, paddingTop: Math.max(insets.top, 16), paddingBottom: Math.max(insets.bottom, 16) }]}
         onTouchStart={onTouchStart}
         onTouchEnd={onTouchEnd}
       >
@@ -37,9 +41,9 @@ export default function OnboardingModal({ visible, targetLang, onComplete }) {
           <Button mode="text" onPress={finish}>{text.skip}</Button>
         </View>
 
-        <View style={styles.body}>
-          <View style={[styles.iconStage, { backgroundColor: theme.colors.primaryContainer }]}>
-            <Icon source={ICONS[step]} size={88} color={theme.colors.onPrimaryContainer} />
+        <ScrollView style={styles.scroll} contentContainerStyle={styles.body}>
+          <View style={[styles.iconStage, { width: iconSize, height: iconSize, backgroundColor: theme.colors.primaryContainer }]}>
+            <Icon source={ICONS[step]} size={iconSize * 0.44} color={theme.colors.onPrimaryContainer} />
           </View>
           <Text variant="displaySmall" style={styles.title}>{current.title}</Text>
           <Text variant="bodyLarge" style={[styles.description, { color: theme.colors.onSurfaceVariant }]}>
@@ -56,7 +60,7 @@ export default function OnboardingModal({ visible, targetLang, onComplete }) {
               />
             ))}
           </View>
-        </View>
+        </ScrollView>
 
         <View style={styles.actions}>
           {step > 0 ? <Button onPress={() => setStep((value) => value - 1)}>{text.back}</Button> : <View />}
@@ -70,10 +74,11 @@ export default function OnboardingModal({ visible, targetLang, onComplete }) {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, paddingHorizontal: 24, paddingVertical: 20 },
+  screen: { flex: 1, paddingHorizontal: 24 },
   topRow: { flexDirection: "row", justifyContent: "flex-end", alignItems: "center" },
-  body: { flex: 1, justifyContent: "center", alignItems: "center", width: "100%", maxWidth: 560, alignSelf: "center" },
-  iconStage: { width: 200, height: 200, borderRadius: 8, alignItems: "center", justifyContent: "center", marginBottom: 38 },
+  scroll: { flex: 1 },
+  body: { flexGrow: 1, justifyContent: "center", alignItems: "center", width: "100%", maxWidth: 560, alignSelf: "center", paddingVertical: 16 },
+  iconStage: { borderRadius: 24, alignItems: "center", justifyContent: "center", marginBottom: 24 },
   title: { textAlign: "center", fontWeight: "800", letterSpacing: 0 },
   description: { marginTop: 18, maxWidth: 420, textAlign: "center", lineHeight: 27 },
   dots: { flexDirection: "row", gap: 8, marginTop: 34 },

@@ -26,6 +26,7 @@ import {
   Portal,
   Dialog,
   TextInput,
+  Icon,
   useTheme,
 } from "react-native-paper";
 
@@ -520,10 +521,10 @@ export default function HomeScreen({ targetLang, setTargetLang, onMenuParsed, on
   };
 
   const homeFeatureItems = [
-      { title: t.home.featureDocuments, color: '#EA4335' }, // Red
-      { title: t.home.featureTranslation, color: '#4285F4' }, // Blue
-      { title: t.home.featureOrderList, color: '#34A853' }, // Green
-      { title: t.home.featureAiRecommend, color: '#FBBC05' }, // Yellow
+      { title: t.home.featureDocuments, icon: "file-image-outline" },
+      { title: t.home.featureTranslation, icon: "translate" },
+      { title: t.home.featureOrderList, icon: "format-list-checks" },
+      { title: t.home.featureAiRecommend, icon: "auto-fix" },
     ];
 
   return (
@@ -537,12 +538,15 @@ export default function HomeScreen({ targetLang, setTargetLang, onMenuParsed, on
         keyboardShouldPersistTaps="handled"
       >
         <View style={[styles.homeLayout, isDesktopLayout && styles.homeLayoutDesktop]}>
-          <View style={[styles.heroPanel, isDesktopLayout && styles.heroPanelDesktop]}>
-            <Text style={[styles.title, isDesktopLayout && styles.titleDesktop, { color: theme.colors.onSurface }]}>
+          <View style={[styles.heroPanel, isDesktopLayout && styles.heroPanelDesktop, { backgroundColor: theme.colors.primaryContainer }]}>
+            <View style={[styles.heroIcon, { backgroundColor: theme.colors.surface }]}>
+              <Icon source="silverware-fork-knife" size={24} color={theme.colors.primary} />
+            </View>
+            <Text style={[styles.title, isDesktopLayout && styles.titleDesktop, { color: theme.colors.onPrimaryContainer }]}>
               {t.home.heroTitle}
             </Text>
 
-            <Text variant="bodyLarge" style={[styles.subtitle, isDesktopLayout && styles.subtitleDesktop, { color: theme.colors.onSurfaceVariant }]}>
+            <Text variant="bodyLarge" style={[styles.subtitle, isDesktopLayout && styles.subtitleDesktop, { color: theme.colors.onPrimaryContainer }]}>
               {t.home.heroSubtitle}
             </Text>
           </View>
@@ -752,8 +756,9 @@ export default function HomeScreen({ targetLang, setTargetLang, onMenuParsed, on
                   <View key={item.title} style={[
                     styles.featureTextCard,
                     isDesktopLayout && styles.featureTextCardDesktop,
-                    { borderTopColor: item.color }
+                    { backgroundColor: theme.dark ? theme.colors.surface : "#F4F0FA", borderColor: theme.dark ? theme.colors.outlineVariant : "#E9E0F5" }
                   ]}>
+                    <Icon source={item.icon} size={20} color={theme.colors.primary} />
                     <Text style={[styles.featureText, { color: theme.colors.onSurface }]}>
                       {item.title}
                     </Text>
@@ -809,17 +814,21 @@ const styles = StyleSheet.create({
   homeLayoutDesktop: {
     maxWidth: 1180,
     flexDirection: "row",
+    flexWrap: "wrap",
     alignItems: "stretch",
     gap: 28,
   },
   heroPanel: {
-    paddingHorizontal: 6,
+    borderRadius: 24,
+    padding: 20,
+    gap: 8,
   },
+  heroIcon: { width: 44, height: 44, borderRadius: 14, alignItems: "center", justifyContent: "center", marginBottom: 4 },
   heroPanelDesktop: {
     flex: 1,
     minHeight: 560,
     justifyContent: "center",
-    paddingHorizontal: 8,
+    paddingHorizontal: 32,
     paddingVertical: 42,
   },
   toolPanel: {
@@ -872,6 +881,7 @@ const styles = StyleSheet.create({
     maxWidth: 560,
   },
   featureRow: {
+    width: "100%",
     marginTop: 8,
     flexDirection: "row",
     flexWrap: "wrap",
@@ -881,13 +891,13 @@ const styles = StyleSheet.create({
       width: "48%",
       minWidth: 140,
       flexGrow: 1,
-      borderTopWidth: 4,
-      backgroundColor: "transparent",
-      paddingHorizontal: 8,
+      borderRadius: 16,
+      borderWidth: StyleSheet.hairlineWidth,
+      paddingHorizontal: 12,
       paddingVertical: 12,
-      flexDirection: "column",
-      alignItems: "flex-start",
-      gap: 4,
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 10,
     },
   featureTextCardDesktop: {
       width: "23%",
@@ -903,7 +913,7 @@ const styles = StyleSheet.create({
       fontSize: 14,
       fontWeight: "700",
       lineHeight: 20,
-      marginTop: 4,
+      flexShrink: 1,
     },
   toolKicker: {
     color: "#6D50B3",
@@ -927,7 +937,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
   },
   buttonContent: {
-    height: 48,
+    minHeight: 48,
   },
   compactButtonLabel: {
     fontSize: 12,
@@ -1029,7 +1039,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
   },
   languageButtonContent: {
-    height: 48,
+    minHeight: 48,
   },
   analyzeButtonDesktop: {
     marginTop: 2,
@@ -1054,7 +1064,7 @@ const styles = StyleSheet.create({
   },
 
   shareButtonContent: {
-    height: 46,
+    minHeight: 46,
     justifyContent: "flex-start",
   },
 });

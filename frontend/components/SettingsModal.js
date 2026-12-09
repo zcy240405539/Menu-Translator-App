@@ -167,7 +167,9 @@ export default function SettingsModal({
 
             <View style={styles.footer}>
               <Text style={{ color: theme.colors.onSurfaceVariant }}>{text.version}</Text>
-              <Button mode="text" onPress={onClose}>{text.done}</Button>
+              <Button mode="contained" onPress={onClose} style={styles.doneButton} contentStyle={styles.doneButtonContent}>
+                {text.done}
+              </Button>
             </View>
           </ScrollView>
         </Surface>
@@ -188,4 +190,6 @@ const styles = StyleSheet.create({
   sectionTitle: { marginBottom: 12, fontWeight: "700" },
   divider: { marginVertical: 22 },
   footer: { marginTop: 28, alignItems: "center", gap: 8 },
+  doneButton: { width: "100%", maxWidth: 360, borderRadius: 16 },
+  doneButtonContent: { minHeight: 48 },
 });

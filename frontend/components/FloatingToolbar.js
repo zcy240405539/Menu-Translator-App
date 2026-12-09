@@ -63,9 +63,7 @@ export default function FloatingToolbar({
                 />
               </View>
               <Text
-                numberOfLines={1}
-                adjustsFontSizeToFit
-                minimumFontScale={0.72}
+                numberOfLines={2}
                 style={[styles.label, { color: labelColor }, active && styles.activeLabel]}
               >
                 {item.label}
@@ -96,7 +94,7 @@ const styles = StyleSheet.create({
   },
   item: {
     flex: 1,
-    minHeight: 52,
+    minHeight: 56,
     minWidth: 0,
     alignItems: "center",
     justifyContent: "center",
@@ -116,8 +114,8 @@ const styles = StyleSheet.create({
     marginTop: 2,
     paddingHorizontal: 1,
     textAlign: "center",
-    fontSize: 10,
-    lineHeight: 13,
+    fontSize: 11,
+    lineHeight: 14,
     fontWeight: "600",
   },
   activeLabel: {
